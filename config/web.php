@@ -9,7 +9,7 @@ return [
     'bootstrap' => ['log'],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
+        '@npm' => '@vendor/npm-asset',
     ],
     'components' => [
         'request' => [
@@ -34,7 +34,10 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
-                // ...
+                /*
+                'calculator' => 'calculator/index',
+                'calculator/my-form' => 'calculator/my-form',
+                */
             ],
         ],
     ],
