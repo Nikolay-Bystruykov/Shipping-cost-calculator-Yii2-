@@ -36,7 +36,7 @@ class ResultRenderer
         $this->stdOutWriter->stdout($message, Console::FG_GREEN);
 
         $months = array_keys($state['result']['price_list']);
-        $rows = [];
+        $rows = [];   
 
         foreach ($state['result']['price_list'] as $priceList) {
 
