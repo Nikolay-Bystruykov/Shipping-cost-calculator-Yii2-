@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use Yii;
+
 use yii\web\Controller;
 use app\models\{
     CalculationForm,
@@ -16,13 +18,13 @@ class CalculatorController extends Controller
         $model = new CalculationForm();
 
         $repository = new CalculationRepository(
-            \Yii::$app->params['lists'],
-            \Yii::$app->params['prices'],
+            Yii::$app->params['lists'],
+            Yii::$app->params['prices'],
         );
 
         $showCalculation = false;
 
-        if ($model->load(\Yii::$app->request->post()) && $model->validate()) {
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             (new CalculationResultsService($repository))->handle($model);
             if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === true) {
 
@@ -32,9 +34,9 @@ class CalculatorController extends Controller
 
             if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === false) {
 
-                \Yii::$app->session->setFlash('error', 'Стоимость для указанных параметров отсутствует');
+                Yii::$app->session->setFlash('error', 'Стоимость для указанных параметров отсутствует');
 
-                \Yii::$app->response->statusCode = 404;
+                Yii::$app->response->statusCode = 404;
             }
         }
 
@@ -44,4 +46,5 @@ class CalculatorController extends Controller
             'showCalculation' => $showCalculation,
         ]);
     }
+
 }
