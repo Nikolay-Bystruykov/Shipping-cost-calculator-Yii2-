@@ -33,7 +33,7 @@ class BackgroundTaskController extends Controller
 
                 exit(ExitCode::UNSPECIFIED_ERROR);
             }
-
+            
             $jobs = scandir($basePath);
 
             array_splice($jobs, 0, 2);
