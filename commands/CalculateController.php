@@ -54,9 +54,21 @@ class CalculateController extends Controller
         $type     = mb_strtolower($this->type);
         $tonnage  = (int) $this->tonnage;
         
+        try {
+            $price = $repository->getPrice($month, $tonnage, $type);
+        }
+        catch (Throwable $e) {
+            $this->stdout(
+                "Расчет стоимости не выполнен.\n".
+                "Причина: Стоимость для указанных параметров отсутствует",
+                Console::FG_RED
+            );
+            return ExitCode::OK;
+        }
+
         $price = $repository->getPrice($month, $tonnage, $type);
         $priceList = $repository->getPriceListByRawType($type);
-
+        
         $state = [
             'request' => [
                 'month' => $this->month,
