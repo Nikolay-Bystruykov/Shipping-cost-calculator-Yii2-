@@ -9,12 +9,13 @@ use yii\helpers\Console;
 use yii;
 use app\models\CalculationRepository;
 use app\components\calculator\queue\ResultRenderer;
+use app\models\ConsoleTaskForm;
 
 class CalculateController extends Controller
 {
-    public string|null $month=null;
-    public int|null $tonnage=null;
-    public string|null $type=null;
+    public string|null $month = null;
+    public int|null $tonnage = null;
+    public string|null $type = null;
 
     public function options($actionID)
     {
@@ -26,23 +27,19 @@ class CalculateController extends Controller
      */
     public function actionIndex(): string
     {
-        if (!$this->month) {
-            $this->stdout(
-                "Необходимо указать месяц\n",
-                Console::FG_RED
-            );
-            return ExitCode::USAGE;
-        }
-        elseif (!$this->type) {
-            $this->stdout("Необходимо указать тип сырья\n",
-                Console::FG_RED
-                );
-            return ExitCode::USAGE;
-        }
-        elseif (!$this->tonnage) {
-            $this->stdout("Необходимо указать тоннаж\n",
-                Console::FG_RED
-                );
+        $model = new ConsoleTaskForm([
+            'month' => $this->month,
+            'type' => $this->type,
+            'tonnage' => $this->tonnage,
+        ]);
+
+        if (!$model->validate()) {
+            // Выводим сообщения об ошибках валидации
+            foreach ($model->errors as $attribute => $errors) {
+                foreach ($errors as $error) {
+                    $this->stdout("$attribute: $error\n", Console::FG_RED);
+                }
+            }
             return ExitCode::USAGE;
         }
 
@@ -50,17 +47,16 @@ class CalculateController extends Controller
             Yii::$app->params['lists'],
             Yii::$app->params['prices'],
         );
-        $month    = mb_strtolower($this->month);
-        $type     = mb_strtolower($this->type);
-        $tonnage  = (int) $this->tonnage;
-        
+        $month    = mb_strtolower($model->month);
+        $type     = mb_strtolower($model->type);
+        $tonnage  = (int) $model->tonnage;
+
         try {
             $price = $repository->getPrice($month, $tonnage, $type);
-        }
-        catch (Throwable $e) {
+        } catch (Throwable $e) {
             $this->stdout(
-                "Расчет стоимости не выполнен.\n".
-                "Причина: Стоимость для указанных параметров отсутствует",
+                "Расчет стоимости не выполнен.\n" .
+                    "Причина: Стоимость для указанных параметров отсутствует",
                 Console::FG_RED
             );
             return ExitCode::OK;
@@ -68,15 +64,11 @@ class CalculateController extends Controller
 
         $price = $repository->getPrice($month, $tonnage, $type);
         $priceList = $repository->getPriceListByRawType($type);
-        
+
         $state = [
-            'request' => [
-                'month' => $this->month,
-                'tonnage' => $this->tonnage,
-                'type' => $this->type,
-            ],
+            'request' => $model,
             'result' => [
-                'price' => $price, 
+                'price' => $price,
                 'price_list' => $priceList,
             ],
         ];
