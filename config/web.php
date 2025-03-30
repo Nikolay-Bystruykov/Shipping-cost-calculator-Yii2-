@@ -12,6 +12,7 @@ return [
         '@npm' => '@vendor/npm-asset',
     ],
     'components' => [
+        'db' => require __DIR__ . '/db.php',
         'request' => [
             'cookieValidationKey' => 'sF6ugQqWMYrNL4Q',
             'parsers' => [
@@ -37,6 +38,19 @@ return [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                'GET api/v2/months' => 'api/v2/months/index',
+                'POST api/v2/months' => 'api/v2/months/create',
+                'DELETE api/v2/months' => 'api/v2/months/delete',
+                'GET api/v2/tonnages' => 'api/v2/tonnages/index',
+                'POST api/v2/tonnages' => 'api/v2/tonnages/create',
+                'DELETE api/v2/tonnages' => 'api/v2/tonnages/delete',
+                'GET api/v2/types' => 'api/v2/types/index',
+                'POST api/v2/types' => 'api/v2/types/create',
+                'DELETE api/v2/types' => 'api/v2/types/delete',
+                'GET api/v2/prices' => 'api/v2/prices/index',
+                'POST api/v2/prices' => 'api/v2/prices/create',
+                'DELETE api/v2/prices' => 'api/v2/prices/delete',
+                'PATCH api/v2/prices' => 'api/v2/prices/update',
                 /*
                 'calculator' => 'calculator/index',
                 'calculator/my-form' => 'calculator/my-form',

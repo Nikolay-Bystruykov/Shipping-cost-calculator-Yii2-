@@ -35,7 +35,7 @@ GreetingAsset::register($this);
               <div id="projectInfo" class="flex container items-end justify-between mt-10 mx-auto">
                 <span class="text-gray-700 text-2xl lg:text-3xl">
                   <!-- TODO: 1. Добавить свое имя -->
-                  Меня зовут <b>[ваше_имя]</b> <br> Это мой первый проект, на стеке HTML, CSS, JS, PHP, SQL
+                  Меня зовут <b>Николай</b> <br> Это мой первый проект, на стеке HTML, CSS, JS, PHP, SQL
                 </span>
               </div>
 
@@ -69,7 +69,7 @@ GreetingAsset::register($this);
                   </div>
                   <div>
                     <!-- TODO: 2. Добавить ссылку на свой github-аккаунт -->
-                    <a target="_blank" href="#" class="font-semibold text-gray-700 text-xl">GitHub</a>
+                    <a target="_blank" href="https://github.com/Nikolay-Bystruykov" class="font-semibold text-gray-700 text-xl">GitHub</a>
                     <p class="font-semibold text-gray-400 text-sm">Поделись своим проектом с другими</p>
                   </div>
                 </li>

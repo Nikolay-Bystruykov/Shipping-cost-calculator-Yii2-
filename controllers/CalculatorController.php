@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use Yii;
 
+use yii\widgets\ActiveForm;
 use yii\web\Controller;
 use app\models\{
     CalculationForm,
@@ -16,7 +17,6 @@ class CalculatorController extends Controller
     public function actionIndex(): string
     {
         $model = new CalculationForm();
-
         $repository = new CalculationRepository(
             Yii::$app->params['lists'],
             Yii::$app->params['prices'],
@@ -26,16 +26,10 @@ class CalculatorController extends Controller
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             (new CalculationResultsService($repository))->handle($model);
-            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === true) {
-
+            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type)) {
                 $showCalculation = true;
-
-            }
-
-            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === false) {
-
+            } else {
                 Yii::$app->session->setFlash('error', 'Стоимость для указанных параметров отсутствует');
-
                 Yii::$app->response->statusCode = 404;
             }
         }
@@ -47,4 +41,40 @@ class CalculatorController extends Controller
         ]);
     }
 
+    public function actionValidateForm()
+    {
+        $model = new CalculationForm();
+
+        if (Yii::$app->request->isAjax && $model->load(Yii::$app->request->post())) {
+            Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+            return ActiveForm::validate($model);
+        }
+    }
+
+    public function actionCalculate()
+    {
+        $model = new CalculationForm();
+        $repository = new CalculationRepository(
+            Yii::$app->params['lists'],
+            Yii::$app->params['prices'],
+        );
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            (new CalculationResultsService($repository))->handle($model);
+
+            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type)) {
+                $html = $this->renderPartial('_calculation_result', [
+                    'repository' => $repository,
+                    'model' => $model,
+                ]);
+                return $html;
+            } else {
+                Yii::$app->response->statusCode = 404;
+                return 'Стоимость для указанных параметров отсутствует';
+            }
+        }
+
+        Yii::$app->response->statusCode = 400;
+        return 'Некорректные данные формы';
+    }
 }

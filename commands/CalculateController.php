@@ -34,7 +34,6 @@ class CalculateController extends Controller
         ]);
 
         if (!$model->validate()) {
-            // Выводим сообщения об ошибках валидации
             foreach ($model->errors as $attribute => $errors) {
                 foreach ($errors as $error) {
                     $this->stdout("$attribute: $error\n", Console::FG_RED);

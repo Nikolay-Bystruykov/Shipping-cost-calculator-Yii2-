@@ -24,13 +24,15 @@ use yii\helpers\Html;
         <?php
             $form = ActiveForm::begin([
                 'id' => 'calculator-form',
+                'enableAjaxValidation' => true,
+                'validationUrl' => ['calculator/validate-form'],
             ]);
         ?>
 
         <div class="mb-3">
             <?= $form->field($model, 'month')
                 ->label('Месяц')
-                ->dropDownList(array_map(function ($item) {
+                ->DropdownField(array_map(function ($item) {
                     return mb_convert_case($item, MB_CASE_TITLE, 'UTF-8');
                 },  array_combine($repository->getMonths(), $repository->getMonths())), [
                     'prompt' => 'Выберите значение',
@@ -41,7 +43,7 @@ use yii\helpers\Html;
         <div class="mb-3">
             <?= $form->field($model, 'tonnage')
                 ->label('Тоннаж')
-                ->dropDownList(array_combine($repository->getTonnages(), $repository->getTonnages()), [
+                ->DropdownField(array_combine($repository->getTonnages(), $repository->getTonnages()), [
                     'prompt' => 'Выберите значение',
                 ])
             ?>
@@ -50,7 +52,7 @@ use yii\helpers\Html;
         <div class="mb-3">
             <?= $form->field($model, 'type')
                 ->label('Тип сырья')
-                ->dropDownList(array_map(function ($item) {
+                ->DropdownField(array_map(function ($item) {
                     return mb_convert_case($item, MB_CASE_TITLE, 'UTF-8');
                 }, array_combine($repository->getTypes(), $repository->getTypes())), [
                     'prompt' => 'Выберите значение',
@@ -60,8 +62,8 @@ use yii\helpers\Html;
 
         <div class="form-group">
             <div class="col-lg-offset-1 col-lg-11">
-                <?= Html::submitButton('Рассчитать', ['class' => 'btn btn-success']) ?>
-                <?= Html::a('Сброс', '/calculator', ['class' => 'btn btn-danger', 'type' => 'button']) ?>
+                <?= Html::submitButton('Рассчитать', ['class' => 'btn btn-success', 'id' => 'calculate-button']) ?>
+                <?= Html::a('Сброс', ['/calculator/index'], ['class' => 'btn btn-danger', 'type' => 'button']) ?>
             </div>
         </div>
 
@@ -80,72 +82,30 @@ use yii\helpers\Html;
     </div>
 <?php endif ?>
 
-<?php if ($showCalculation === true): ?>
+<div id="calculation-result-container"></div>
 
-    <div id="result" class="mb-4">
-        <div class="row justify-content-center mt-5">
-            <div class="col-md-3 me-3">
-                <div class="card shadow-lg">
-                    <div class="card-header bg-success text-white" style="font-weight: bold; font-size: 17px;">
-                        Введенные данные:
-                    </div>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item">
-                            <strong> Месяц: </strong>
-                            <?= mb_convert_case($model->month,  MB_CASE_TITLE, 'UTF-8') ?>
-                        </li>
-                        <li class="list-group-item">
-                            <strong> Тоннаж: </strong>
-                            <?= mb_convert_case($model->tonnage, MB_CASE_TITLE, 'UTF-8') ?>
-                        </li>
-                        <li class="list-group-item">
-                            <strong> Тип сырья: </strong>
-                            <?= mb_convert_case($model->type, MB_CASE_TITLE, 'UTF-8') ?>
-                        </li>
-                        <li class="list-group-item">
-                            <strong> Итог, руб.: </strong>
-                            <?= $repository->getPrice($model->month, (int) $model->tonnage, $model->type) ?>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="col-md-6 table-responsive border rounded-1 shadow-lg p-0">
-                <table class="table table-hover table-striped text-center mb-0">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#calculate-button').click(function(event) {
+        event.preventDefault();
 
-                    <thead>
-                        <tr>
-                            <th>Т/M</th>
-                            <?php foreach ($repository->getPriceListTonnagesByRawType($model->type) as $tonnage): ?>
-                                <th><?= $tonnage ?></th>
-                            <?php endforeach ?>
-                        </tr>
-                    </thead>
+        var form = $('#calculator-form');
+        var formData = form.serialize();
 
-                    <tbody>
-                        <?php foreach ($repository->getPriceListMonthsByRawType($model->type) as $month): ?>
-                            <tr>
-                                <td>
-                                    <?= mb_convert_case($month, MB_CASE_TITLE, 'UTF-8') ?>
-                                </td>
-                                <?php foreach ($repository->getPriceListPriceByRawTypeAndMonth($model->type, $month) as $tonnage => $price): ?>
+        $.ajax({
+            url: '/calculator/calculate',
+            type: 'POST',
+            data: formData,
+            success: function(data) {
+                $('#calculation-result-container').html(data);
+            },
+            error: function(response) {
+                $('#calculation-result-container').html('<div class="alert alert-danger">Произошла ошибка при выполнении запроса.</div>');
+                console.error('Ошибка:', response);
+            }
+        });
+    });
+});
+</script>
 
-                                    <td
-                                        <?php
-                                            if ($model->month === $month && (int) $model->tonnage === (int) $tonnage) {
-                                                echo 'class="with-border"';
-                                            }
-                                        ?>
-                                    >
-                                        <?= $price ?>
-                                    </td>
-                                <?php endforeach ?>
-                            </tr>
-                        <?php endforeach ?>
-                    </tbody>
-
-                </table>
-            </div>
-        </div>
-    </div>
-
-<?php endif ?>
