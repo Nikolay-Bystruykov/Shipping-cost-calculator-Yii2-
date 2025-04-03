@@ -2,79 +2,69 @@
 
 namespace app\controllers;
 
+use app\contracts\CalculatorRepositoryInterface;
 use Yii;
 
-use yii\widgets\ActiveForm;
 use yii\web\Controller;
 use app\models\{
     CalculationForm,
-    CalculationRepository
+    CalculationHistory
 };
 use app\components\calculator\CalculationResultsService;
 
 class CalculatorController extends Controller
 {
+    public function __construct(
+        $id,
+        $module,
+        private CalculatorRepositoryInterface $repository,
+        private CalculationResultsService $resultsService,
+        $config = []
+    ) {
+        parent::__construct($id, $module, $config);
+    }
+
     public function actionIndex(): string
     {
         $model = new CalculationForm();
-        $repository = new CalculationRepository(
-            Yii::$app->params['lists'],
-            Yii::$app->params['prices'],
-        );
 
         $showCalculation = false;
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            (new CalculationResultsService($repository))->handle($model);
-            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type)) {
-                $showCalculation = true;
-            } else {
+            $this->resultsService->handle($model);
+            if ($this->repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === true) {
+
+                $calculationHistory = new CalculationHistory();
+                $calculationHistory->user_id = Yii::$app->user->id;
+                $calculationHistory->type = $model->type;
+                $calculationHistory->tonnage = (int) $model->tonnage;
+                $calculationHistory->month = $model->month;
+                $calculationHistory->result = $this->repository->getPrice($model->month, (int) $model->tonnage, $model->type);
+                $calculationHistory->created_at = date('Y-m-d H:i:s', time());
+                //$history->user_id = Yii::$app->user->id;
+
+                if ($calculationHistory->save()) {
+                    // Успешно сохранено
+                    $showCalculation = true;
+                } else {
+                    Yii::$app->session->setFlash('error', 'Не удалось сохранить историю расчетов');
+                    $showCalculation = true;
+                }
+            }
+
+            if ($this->repository->isPriceExists($model->month, (int) $model->tonnage, $model->type) === false) {
+
                 Yii::$app->session->setFlash('error', 'Стоимость для указанных параметров отсутствует');
+
                 Yii::$app->response->statusCode = 404;
             }
         }
 
         return $this->render('index', [
-            'repository' => $repository,
+            'repository' => $this->repository,
             'model' => $model,
             'showCalculation' => $showCalculation,
         ]);
     }
 
-    public function actionValidateForm()
-    {
-        $model = new CalculationForm();
-
-        if (Yii::$app->request->isAjax && $model->load(Yii::$app->request->post())) {
-            Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-            return ActiveForm::validate($model);
-        }
-    }
-
-    public function actionCalculate()
-    {
-        $model = new CalculationForm();
-        $repository = new CalculationRepository(
-            Yii::$app->params['lists'],
-            Yii::$app->params['prices'],
-        );
-
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            (new CalculationResultsService($repository))->handle($model);
-
-            if ($repository->isPriceExists($model->month, (int) $model->tonnage, $model->type)) {
-                $html = $this->renderPartial('_calculation_result', [
-                    'repository' => $repository,
-                    'model' => $model,
-                ]);
-                return $html;
-            } else {
-                Yii::$app->response->statusCode = 404;
-                return 'Стоимость для указанных параметров отсутствует';
-            }
-        }
-
-        Yii::$app->response->statusCode = 400;
-        return 'Некорректные данные формы';
-    }
 }

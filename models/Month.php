@@ -4,6 +4,12 @@ namespace app\models;
 
 use yii\db\ActiveRecord;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $created_at
+ * @property string $updated_at
+ */
 class Month extends ActiveRecord
 {
     public static function tableName()

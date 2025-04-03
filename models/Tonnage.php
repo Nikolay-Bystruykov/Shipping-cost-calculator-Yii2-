@@ -4,6 +4,12 @@ namespace app\models;
 
 use yii\db\ActiveRecord;
 
+/**
+ * @property int $id
+ * @property string $value
+ * @property string $created_at
+ * @property string $updated_at
+ */
 class Tonnage extends ActiveRecord
 {
     public static function tableName()

@@ -2,16 +2,18 @@
 
 namespace app\models;
 
-class CalculationRepository
+use app\contracts\CalculatorRepositoryInterface;
+
+class FileCalculationRepository implements CalculatorRepositoryInterface
 {
     private array $listsConfig;
 
     private array $pricesConfig;
 
-    public function __construct(array $listsConfig, array $pricesConfig)
+    public function __construct()
     {
-        $this->listsConfig = $listsConfig;
-        $this->pricesConfig = $pricesConfig;
+        $this->listsConfig = require __DIR__ . '/../config/lists.php';
+        $this->pricesConfig = require __DIR__ . '/../config/prices.php';
     }
 
     public function getMonths(): array
@@ -39,25 +41,23 @@ class CalculationRepository
         return $this->pricesConfig[$type][$month][$tonnage];
     }
 
-    public function getPriceListTonnagesByRawType(string $type): array
+    public function getPriceListByType(string $type): array
     {
-        $firstMonth = array_key_first($this->pricesConfig[$type]);
-
-        return array_keys($this->pricesConfig[$type][$firstMonth]);
+        return $this->pricesConfig[$type];
     }
 
-    public function getPriceListMonthsByRawType(string $type): array
+    public function getMonthListByType(string $type): array
     {
         return array_keys($this->pricesConfig[$type]);
     }
 
-    public function getPriceListPriceByRawTypeAndMonth(string $type, string $month): array
+    public function getTonnageListByMonthAndType(string $month, string $type): array
     {
-        return $this->pricesConfig[$type][$month];
+        return array_keys($this->pricesConfig[$type][$month]);
     }
 
-    public function getPriceListByRawType(string $type): array
+    public function getPriceListByMonthAndType(string $type, string $month): array
     {
-        return $this->pricesConfig[$type];
+        return $this->pricesConfig[$type][$month];
     }
 }

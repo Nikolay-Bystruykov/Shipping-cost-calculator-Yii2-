@@ -1,5 +1,12 @@
 <?php
 
+use app\contracts\CalculatorRepositoryInterface;
+use app\models\DbCalculationRepository;
+use app\models\FileCalculationRepository;
+use app\models\user\User;
+use yii\filters\AccessControl;
+use yii\rbac\DbManager;
+
 $params = require __DIR__ . '/params.php';
 
 return [
@@ -11,7 +18,20 @@ return [
         '@bower' => '@vendor/bower-asset',
         '@npm' => '@vendor/npm-asset',
     ],
+    'container' => [
+        'definitions' => [
+            CalculatorRepositoryInterface::class => DbCalculationRepository::class,
+        ]
+    ],
     'components' => [
+        'user' => [
+            'identityClass' => User::class,
+            'enableAutoLogin' => true,
+            'loginUrl' => ['/user/signin'],
+        ],
+        'authManager' => [
+            'class' => DbManager::class,
+        ],
         'db' => require __DIR__ . '/db.php',
         'request' => [
             'cookieValidationKey' => 'sF6ugQqWMYrNL4Q',
@@ -51,10 +71,28 @@ return [
                 'POST api/v2/prices' => 'api/v2/prices/create',
                 'DELETE api/v2/prices' => 'api/v2/prices/delete',
                 'PATCH api/v2/prices' => 'api/v2/prices/update',
-                /*
-                'calculator' => 'calculator/index',
-                'calculator/my-form' => 'calculator/my-form',
-                */
+
+                // 'history' => 'history/history',
+                // 'history/view/<id:\d+>' => 'history/view',
+                // 'history/delete/<id:\d+>' => 'history/delete',
+            ],
+        ],
+    ],
+    'as access' => [
+        'class' => AccessControl::class,
+        'rules' => [
+            [
+                'allow' => true,
+                'actions' => ['signin', 'signup', 'index', 'calculator/index'],  // Разрешаем доступ только анонимным пользователям к signin
+                'roles' => ['?'],  // Для анонимных пользователей
+            ],
+            [
+                'allow' => true,
+                'roles' => ['@'],  // Для авторизованных
+            ],
+            [
+                'allow' => false,  // Запрещаем доступ всем остальным действиям для анонимных пользователей
+                'roles' => ['?'],
             ],
         ],
     ],

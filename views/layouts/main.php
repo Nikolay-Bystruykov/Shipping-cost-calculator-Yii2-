@@ -4,7 +4,9 @@
 /** @var string $content */
 
 use app\assets\AppAsset;
+use app\models\user\User;
 use yii\bootstrap5\Breadcrumbs;
+use yii\bootstrap5\Dropdown;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
@@ -35,30 +37,61 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
     <header>
 
         <?php
-            NavBar::begin(
-                [
-                    'brandLabel' => \Yii::$app->name,
-                    'brandUrl'   => \Yii::$app->homeUrl,
-                    'options'    => [
-                        'class' => 'navbar-inverse navbar-fixed-top navbar-light bg-warning',
-                    ],
-                ]
-            );
+        if (!Yii::$app->authManager->checkAccess(Yii::$app->user->id ?? 0, 'user')) {
+            NavBar::begin([
+                'brandLabel' => \Yii::$app->name,
+                'brandUrl'   => ['calculator/index'],
+                'options' => ['class' => 'navbar navbar-expand-lg navbar-light bg-warning'], // используем navbar-expand-lg
+            ]);
+
+// Убираем навигацию с классом collapse
+            echo '<div class="container-fluid d-flex justify-content-between">';
 
             echo Nav::widget([
-                'encodeLabels' => false,
-                'options'      => ['class' => 'navbar-nav navbar-right'],
-                'items'        => [
-                    [
-                        'label' => 'Вход',
-                        'url' => [
-                            '#',
-                        ],
-                    ],
+                'options' => ['class' => 'navbar-nav ms-auto'],
+                'items' => [
+                    ['label' => 'Войти', 'url' => ['user/signin']],
                 ],
             ]);
 
+            echo '</div>';
+
             NavBar::end();
+        } else {
+            $menuItems = [
+                ['label' => 'Профиль', 'url' => ['user/profile']],
+                ['label' => 'История', 'url' => ['history/history']],
+            ];
+
+            if (Yii::$app->authManager->checkAccess(Yii::$app->user->id ?? 0, 'admin')) {
+                $menuItems[] = ['label' => 'Список пользователей', 'url' => ['user/userlist']];
+            }
+
+            $menuItems[] = ['label' => 'Выйти', 'url' => ['user/logout']];
+
+            NavBar::begin([
+                'brandLabel' => \Yii::$app->name,
+                'brandUrl'   => ['calculator/index'],
+                'options' => ['class' => 'navbar navbar-expand-lg navbar-light bg-warning'], // используем navbar-expand-lg
+            ]);
+            echo '<div class="dropdown ms-auto">';
+            echo Html::button(Html::encode(User::findOne(['id' => Yii::$app->user->id])->name), [
+                'class' => 'btn btn-link nav-link dropdown-toggle text-decoration-none text-dark position-static',
+                'data-bs-toggle' => 'dropdown',
+                'aria-expanded' => 'false',
+            ]);
+
+            echo Dropdown::widget([
+                'options' => [
+                    'class' => 'dropdown-menu',
+                ],
+                'encodeLabels' => false,
+                'items' => $menuItems,
+            ]);
+            echo '</div>';
+
+            NavBar::end();
+        }
         ?>
     </header>
 

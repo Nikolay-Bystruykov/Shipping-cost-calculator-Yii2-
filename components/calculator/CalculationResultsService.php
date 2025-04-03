@@ -2,18 +2,16 @@
 
 namespace app\components\calculator;
 
-use yii\base\Model;
-use app\models\CalculationRepository;
+use app\contracts\CalculatorRepositoryInterface;
+use app\models\FileCalculationRepository;
 
 use app\models\CalculationForm;
 
 class CalculationResultsService
 {
-    private CalculationRepository $repository;
-
-    public function __construct(CalculationRepository $repository)
-    {
-        $this->repository = $repository;
+    public function __construct(
+        private CalculatorRepositoryInterface $repository
+    ) {
     }
 
     public function handle(CalculationForm $context): void
@@ -44,7 +42,7 @@ class CalculationResultsService
                 $context->type,
             );
 
-            $state['result']['price_list'] = $this->repository->getPriceListByRawType($context->type);
+            $state['result']['price_list'] = $this->repository->getPriceListByType($context->type);
         }
 
         if ($isPriceExists === false) {

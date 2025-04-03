@@ -75,3 +75,11 @@ spa-dev-down:
 	@$(MAKE) -s down
 	@docker stop calculator-spa-dev && \
 	echo "\033[0;32mРежим разработки SPA приложения остановлен.\033[0m\n\033[0;33mДля сборки production-ready SPA приложения выполните команду make spa-build\033[0m"
+
+rbac-init:
+	$(MAKE) cmd="rbac/init" yii-run
+	echo "RBAC инициализирован"
+
+rbac-migrate:
+	$(MAKE) cmd="migrate --migrationPath=@yii/rbac/migrations" yii-run
+	echo "RBAC инициализирован"
